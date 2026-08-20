@@ -1,106 +1,74 @@
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
+import allure
 
 from data import BASE_URL
+from locators.main_page_locators import MainPageLocators
+from pages.base_page import BasePage
 
 
-class MainPage:
-    ORDER_BUTTON_TOP = (
-        By.XPATH,
-        "//div[contains(@class, 'Header_Nav')]//button[text()='Заказать']"
-    )
+class MainPage(BasePage):
 
-    ORDER_BUTTON_BOTTOM = (
-        By.XPATH,
-        "//button[contains(@class, 'Button_UltraBig') and text()='Заказать']"
-    )
-
-    SCOOTER_LOGO = (
-        By.XPATH,
-        "//a[contains(@class, 'Header_LogoScooter')]"
-    )
-
-    YANDEX_LOGO = (
-        By.XPATH,
-        "//a[contains(@class, 'Header_LogoYandex')]"
-    )
-
-    def __init__(self, driver):
-        self.driver = driver
-        self.wait = WebDriverWait(driver, 10)
-
+    @allure.step("Открыть главную страницу")
     def open(self):
-        self.driver.get(BASE_URL)
+        self.open_url(BASE_URL)
 
-
+    @allure.step("Прокрутить страницу до блока «Вопросы о важном»")
     def scroll_to_faq(self):
-        faq = self.driver.find_element(
-            By.XPATH,
-            "//div[text()='Вопросы о важном']"
-        )
-        self.driver.execute_script(
-            "arguments[0].scrollIntoView();",
-            faq
+        self.scroll_to_element(
+            MainPageLocators.FAQ_BLOCK
         )
 
+    @allure.step("Открыть вопрос FAQ №{question_number}")
     def click_question(self, question_number):
-        question = self.wait.until(
-            EC.element_to_be_clickable(
-                (
-                    By.ID,
-                    f"accordion__heading-{question_number}"
-                )
-            )
+        self.click_element(
+            MainPageLocators.question(question_number)
         )
-        question.click()
 
+    @allure.step("Получить ответ на вопрос FAQ №{question_number}")
     def get_answer_text(self, question_number):
-        answer = self.wait.until(
-            EC.visibility_of_element_located(
-                (
-                    By.ID,
-                    f"accordion__panel-{question_number}"
-                )
-            )
+        return self.get_text(
+            MainPageLocators.answer(question_number)
         )
-        return answer.text
 
-
+    @allure.step("Нажать верхнюю кнопку «Заказать»")
     def click_order_button_top(self):
-        self.wait.until(
-            EC.element_to_be_clickable(
-                self.ORDER_BUTTON_TOP
-            )
-        ).click()
+        self.click_element(
+            MainPageLocators.ORDER_BUTTON_TOP
+        )
 
+    @allure.step("Нажать нижнюю кнопку «Заказать»")
     def click_order_button_bottom(self):
-        button = self.driver.find_element(
-            *self.ORDER_BUTTON_BOTTOM
+        self.scroll_to_element(
+            MainPageLocators.ORDER_BUTTON_BOTTOM
         )
 
-        self.driver.execute_script(
-            "arguments[0].scrollIntoView();",
-            button
+        self.click_element(
+            MainPageLocators.ORDER_BUTTON_BOTTOM
         )
 
-        self.wait.until(
-            EC.element_to_be_clickable(
-                self.ORDER_BUTTON_BOTTOM
-            )
-        ).click()
-
-
+    @allure.step("Нажать на логотип Самоката")
     def click_scooter_logo(self):
-        self.wait.until(
-            EC.element_to_be_clickable(
-                self.SCOOTER_LOGO
-            )
-        ).click()
+        self.click_element(
+            MainPageLocators.SCOOTER_LOGO
+        )
 
+    @allure.step("Нажать на логотип Яндекса")
     def click_yandex_logo(self):
-        self.wait.until(
-            EC.element_to_be_clickable(
-                self.YANDEX_LOGO
-            )
-        ).click()
+        self.click_element(
+            MainPageLocators.YANDEX_LOGO
+        )
+
+    @allure.step("Проверить, что открыта главная страница Самоката")
+    def is_main_page_opened(self):
+        return self.get_current_url() == BASE_URL
+
+    @allure.step("Открыть Дзен через логотип Яндекса")
+    def open_dzen_via_yandex_logo(self):
+        original_window = self.get_current_window()
+
+        self.click_yandex_logo()
+        self.switch_to_new_window(original_window)
+        self.wait_for_url_contains("dzen.ru")
+
+    @allure.step("Проверить, что открыт Дзен")
+    def is_dzen_opened(self):
+        return self.is_url_contains("dzen.ru")

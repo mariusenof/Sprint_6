@@ -1,123 +1,59 @@
-from selenium.webdriver.common.by import By
+import allure
+
 from selenium.webdriver.common.keys import Keys
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
+
+from locators.order_page_locators import OrderPageLocators
+from pages.base_page import BasePage
 
 
-class OrderPage:
+class OrderPage(BasePage):
 
-
-    NAME_INPUT = (By.XPATH, "//input[@placeholder='* Имя']")
-    SURNAME_INPUT = (By.XPATH, "//input[@placeholder='* Фамилия']")
-    ADDRESS_INPUT = (
-        By.XPATH,
-        "//input[@placeholder='* Адрес: куда привезти заказ']"
-    )
-    METRO_INPUT = (
-        By.XPATH,
-        "//input[@placeholder='* Станция метро']"
-    )
-    PHONE_INPUT = (
-        By.XPATH,
-        "//input[@placeholder='* Телефон: на него позвонит курьер']"
-    )
-
-    NEXT_BUTTON = (
-        By.XPATH,
-        "//button[text()='Далее']"
-    )
-
-
-    DATE_INPUT = (
-        By.XPATH,
-        "//input[@placeholder='* Когда привезти самокат']"
-    )
-
-    RENT_PERIOD = (
-        By.CLASS_NAME,
-        "Dropdown-placeholder"
-    )
-
-    BLACK_COLOR = (
-        By.ID,
-        "black"
-    )
-
-    GREY_COLOR = (
-        By.ID,
-        "grey"
-    )
-
-    COMMENT_INPUT = (
-        By.XPATH,
-        "//input[@placeholder='Комментарий для курьера']"
-    )
-
-    ORDER_BUTTON = (
-        By.XPATH,
-        "//div[contains(@class, 'Order_Buttons')]//button[text()='Заказать']"
-    )
-
-
-    CONFIRM_BUTTON = (
-        By.XPATH,
-        "//button[text()='Да']"
-    )
-
-    SUCCESS_MESSAGE = (
-        By.XPATH,
-        "//div[contains(@class, 'Order_ModalHeader')]"
-    )
-
-    def __init__(self, driver):
-        self.driver = driver
-        self.wait = WebDriverWait(driver, 10)
-
-
+    @allure.step("Ввести имя")
     def set_name(self, name):
-        self.driver.find_element(
-            *self.NAME_INPUT
-        ).send_keys(name)
+        self.send_keys(
+            OrderPageLocators.NAME_INPUT,
+            name
+        )
 
+    @allure.step("Ввести фамилию")
     def set_surname(self, surname):
-        self.driver.find_element(
-            *self.SURNAME_INPUT
-        ).send_keys(surname)
+        self.send_keys(
+            OrderPageLocators.SURNAME_INPUT,
+            surname
+        )
 
+    @allure.step("Ввести адрес")
     def set_address(self, address):
-        self.driver.find_element(
-            *self.ADDRESS_INPUT
-        ).send_keys(address)
+        self.send_keys(
+            OrderPageLocators.ADDRESS_INPUT,
+            address
+        )
 
+    @allure.step("Выбрать станцию метро {station}")
     def select_metro(self, station):
-        metro_input = self.driver.find_element(
-            *self.METRO_INPUT
-        )
-        metro_input.send_keys(station)
-
-        station_option = self.wait.until(
-            EC.element_to_be_clickable(
-                (
-                    By.XPATH,
-                    f"//div[contains(@class, 'Order_Text') and text()='{station}']"
-                )
-            )
+        self.send_keys(
+            OrderPageLocators.METRO_INPUT,
+            station
         )
 
-        station_option.click()
+        self.click_element(
+            OrderPageLocators.metro_station(station)
+        )
 
+    @allure.step("Ввести номер телефона")
     def set_phone(self, phone):
-        self.driver.find_element(
-            *self.PHONE_INPUT
-        ).send_keys(phone)
+        self.send_keys(
+            OrderPageLocators.PHONE_INPUT,
+            phone
+        )
 
+    @allure.step("Нажать кнопку «Далее»")
     def click_next(self):
-        self.wait.until(
-            EC.element_to_be_clickable(
-                self.NEXT_BUTTON
-            )
-        ).click()
+        self.click_element(
+            OrderPageLocators.NEXT_BUTTON
+        )
 
+    @allure.step("Заполнить первую часть формы заказа")
     def fill_first_order_form(
         self,
         name,
@@ -133,68 +69,88 @@ class OrderPage:
         self.set_phone(phone)
         self.click_next()
 
-
+    @allure.step("Указать дату доставки {date}")
     def set_date(self, date):
-        date_input = self.wait.until(
-            EC.visibility_of_element_located(
-                self.DATE_INPUT
-            )
+        self.send_keys(
+            OrderPageLocators.DATE_INPUT,
+            date
         )
 
-        date_input.send_keys(date)
-        date_input.send_keys(Keys.ENTER)
+        self.send_keys(
+            OrderPageLocators.DATE_INPUT,
+            Keys.ENTER
+        )
 
+    @allure.step("Выбрать срок аренды {period}")
     def select_rent_period(self, period):
-        self.wait.until(
-            EC.element_to_be_clickable(
-                self.RENT_PERIOD
-            )
-        ).click()
-
-        option = self.wait.until(
-            EC.element_to_be_clickable(
-                (
-                    By.XPATH,
-                    f"//div[contains(@class, 'Dropdown-option') and text()='{period}']"
-                )
-            )
+        self.click_element(
+            OrderPageLocators.RENT_PERIOD
         )
 
-        option.click()
+        self.click_element(
+            OrderPageLocators.rent_period(period)
+        )
 
+    @allure.step("Выбрать цвет самоката {color}")
     def select_color(self, color):
-        if color == "black":
-            self.driver.find_element(
-                *self.BLACK_COLOR
-            ).click()
+        self.click_element(
+            OrderPageLocators.color(color)
+        )
 
-        elif color == "grey":
-            self.driver.find_element(
-                *self.GREY_COLOR
-            ).click()
-
+    @allure.step("Ввести комментарий курьеру")
     def set_comment(self, comment):
-        self.driver.find_element(
-            *self.COMMENT_INPUT
-        ).send_keys(comment)
+        self.send_keys(
+            OrderPageLocators.COMMENT_INPUT,
+            comment
+        )
 
+    @allure.step("Заполнить вторую часть формы заказа")
+    def fill_second_order_form(
+        self,
+        date,
+        rent_period,
+        color,
+        comment
+    ):
+        self.set_date(date)
+        self.select_rent_period(rent_period)
+        self.select_color(color)
+        self.set_comment(comment)
+
+    @allure.step("Нажать кнопку «Заказать» в форме")
     def click_order(self):
-        self.wait.until(
-            EC.element_to_be_clickable(
-                self.ORDER_BUTTON
-            )
-        ).click()
+        self.click_element(
+            OrderPageLocators.ORDER_BUTTON
+        )
 
+    @allure.step("Подтвердить заказ")
     def click_confirm(self):
-        self.wait.until(
-            EC.element_to_be_clickable(
-                self.CONFIRM_BUTTON
-            )
-        ).click()
+        self.click_element(
+            OrderPageLocators.CONFIRM_BUTTON
+        )
 
+    @allure.step("Получить сообщение об успешном заказе")
     def get_success_message(self):
-        return self.wait.until(
-            EC.visibility_of_element_located(
-                self.SUCCESS_MESSAGE
-            )
-        ).text
+        return self.get_text(
+            OrderPageLocators.SUCCESS_MESSAGE
+        )
+
+    @allure.step("Оформить заказ")
+    def create_order(self, order_data):
+        self.fill_first_order_form(
+            order_data["name"],
+            order_data["surname"],
+            order_data["address"],
+            order_data["metro"],
+            order_data["phone"]
+        )
+
+        self.fill_second_order_form(
+            order_data["date"],
+            order_data["rent_period"],
+            order_data["color"],
+            order_data["comment"]
+        )
+
+        self.click_order()
+        self.click_confirm()
